@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Todo List</title>
+  <style>
+  
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0a0a0a;
+      min-height: 100vh;
+      color: #e5e7eb;
+    }
+
+    .hero {
+      width: 100%;
+      min-height: 240px;
+      background: #0a0a0a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #1a0a00 0%, #0a0a0a 40%, #001a0a 100%);
+      z-index: 0;
+    }
+
+
+    .hero-bg-svg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .quote-tag {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: #f97316;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 10px;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      z-index: 2;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .hero-title span { color: #f97316; }
+
+    .hero-quote {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 14px;
+      z-index: 2;
+      text-align: center;
+      font-style: italic;
+      max-width: 360px;
+    }
+
+    .hero-quote strong { color: #f97316; font-style: normal; }
+
+    .week-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 16px;
+      z-index: 2;
+    }
+
+    .day-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid #333;
+    }
+
+    .day-dot.rest  { background: #111; color: #555; border-color: #333; }
+    .day-dot.done  { background: #f97316; color: #fff; border-color: #f97316; }
+    .day-dot.today { background: #1a1a1a; color: #f97316; border-color: #f97316; }
+
+
+    .main {
+      background: #0f0f0f;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .inner { max-width: 560px; margin: 0 auto; }
+
+    
+    .motivate-bar {
+      background: #1a0a00;
+      border: 1px solid #2a1500;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .motivate-bar .icon { font-size: 20px; flex-shrink: 0; }
+    .motivate-bar p { font-size: 13px; color: #d97706; font-weight: 500; font-style: italic; }
+
+   
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-card .num { font-size: 24px; font-weight: 700; color: #f97316; }
+
+    .stat-card .lbl {
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    
+    .progress-wrap { margin-bottom: 1.25rem; }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .progress-top span { font-size: 13px; color: #9ca3af; }
+    .progress-top strong { font-size: 13px; color: #f97316; }
+
+    .progress-bg {
+      background: #1a1a1a;
+      border-radius: 20px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 8px;
+      background: linear-gradient(90deg, #ea580c, #f97316);
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
+
+    
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #555;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .input-row input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #1a1a1a;
+      color: #fff;
+      outline: none;
+    }
+
+    .input-row input[type="text"]::placeholder { color: #555; }
+
+    .input-row input[type="text"]:focus {
+      border-color: #f97316;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    select {
+      height: 44px;
+      padding: 0 10px;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #1a1a1a;
+      color: #9ca3af;
+      cursor: pointer;
+      outline: none;
+    }
+
+    
+    .btn-add {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f97316;
+      color: #fff;
+      letter-spacing: 0.5px;
+      transition: background 0.15s;
+    }
+
+    .btn-add:hover { background: #ea580c; }
+
+    .btn-clear {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid #3b0d0d;
+      border-radius: 8px;
+      background: #1a0000;
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-clear:hover { background: #2a0000; }
+
+    
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      height: 32px;
+      padding: 0 14px;
+      border: 1px solid #2a2a2a;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1a1a1a;
+      color: #6b7280;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active { background: #f97316; border-color: #f97316; color: #fff; }
+    .filter-btn:hover:not(.active) { background: #222; color: #ccc; }
+
+    .todo-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color 0.2s;
+    }
+
+    .todo-item:hover { border-color: #3a3a3a; }
+    .todo-item.completed { opacity: 0.45; }
+    .todo-item.completed .todo-text { text-decoration: line-through; color: #555; }
+
+    .todo-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+      accent-color: #f97316;
+    }
+
+
+    .cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .todo-text { flex: 1; font-size: 14px; color: #e5e7eb; word-break: break-word; }
+
+    
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-high   { background: #3b0d0d; color: #f87171; }
+    .badge-medium { background: #2d1a00; color: #f59e0b; }
+    .badge-low    { background: #052e16; color: #4ade80; }
+
+
+    .cat-label {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: #111;
+    }
+
+    
+    .todo-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid #2a2a2a;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover { background: #2a2a2a; color: #f97316; }
+
+    
+    .edit-input {
+      flex: 1;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid #f97316;
+      border-radius: 6px;
+      font-size: 14px;
+      background: #111;
+      color: #fff;
+      outline: none;
+    }
+
+    
+    .empty-msg { text-align: center; padding: 2.5rem; color: #555; font-size: 14px; }
+
+    
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .bottom-bar span { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+  </style>
+</head>
+<body>
+
+
+<div class="hero">
+  
+  <svg class="hero-bg-svg" viewBox="0 0 700 240" preserveAspectRatio="xMidYMid slice">
+    <circle cx="600" cy="120" r="160" fill="none" stroke="#f97316" stroke-width="0.6" opacity="0.12"/>
+    <circle cx="600" cy="120" r="110" fill="none" stroke="#f97316" stroke-width="0.6" opacity="0.08"/>
+    <circle cx="100" cy="120" r="140" fill="none" stroke="#f97316" stroke-width="0.6" opacity="0.08"/>
+    <line x1="0" y1="220" x2="700" y2="220" stroke="#f97316" stroke-width="0.5" opacity="0.1"/>
+    <text x="30" y="200" font-size="160" fill="#f97316" opacity="0.03" font-weight="900" font-family="Arial">LIFT</text>
+  </svg>
+
+  <div class="quote-tag">&#9889; Your Gym Tracker</div>
+  <h1 class="hero-title">TRAIN HARD.<br/><span>REST SMART.</span> REPEAT.</h1>
+  <p class="hero-quote" id="heroQuote">
+    "The only bad workout is the one that <strong>didn't happen.</strong>"
+  </p>
+
+  <div class="week-row" id="weekRow"></div>
+</div>
+<div class="main">
+  <div class="inner">
+
+
+    <div class="motivate-bar">
+      <div class="icon">&#128293;</div>
+      <p id="motivateText">You are one workout away from a good mood!</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="num" id="statTotal">0</div>
+        <div class="lbl">Exercises</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statDone">0</div>
+        <div class="lbl">Crushed</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statPct">0%</div>
+        <div class="lbl">Complete</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>Today's progress</span>
+        <strong id="progressLabel">0 / 0 done</strong>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="section-label">Add Exercise</div>
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="e.g. 3x12 Bench Press..." maxlength="80" />
+      <select id="catSelect">
+        <option value="chest">Chest</option>
+        <option value="back">Back</option>
+        <option value="legs" selected>Legs</option>
+        <option value="shoulders">Shoulders</option>
+        <option value="arms">Arms</option>
+        <option value="core">Core</option>
+        <option value="cardio">Cardio</option>
+      </select>
+      <select id="prioritySelect">
+        <option value="high">Hard</option>
+        <option value="medium" selected>Medium</option>
+        <option value="low">Easy</option>
+      </select>
+      <button class="btn-add" id="addBtn">+ ADD</button>
+    </div>
+
+    
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Remaining</button>
+      <button class="filter-btn" data-filter="completed">Crushed</button>
+      <button class="filter-btn" data-filter="high">Hard</button>
+    </div>
+
+    
+    <div class="section-label">Workout Plan</div>
+    <div class="todo-list" id="todoList"></div>
+
+    
+    <div class="bottom-bar">
+      <span id="bottomMsg"></span>
+      <button class="btn-clear" id="clearBtn" style="display: none;">Clear completed</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+  const CAT_COLORS = {
+    chest:     "#f97316",
+    back:      "#3b82f6",
+    legs:      "#a855f7",
+    shoulders: "#ec4899",
+    arms:      "#f59e0b",
+    core:      "#14b8a6",
+    cardio:    "#ef4444"
+  };
+
+  
+  const QUOTES = [
+    "You are one workout away from a good mood!",
+    "Success starts with self-discipline.",
+    "Every rep counts. Every set matters. Show up.",
+    "Your body can handle it. Train your mind.",
+    "Sweat now. Shine later.",
+    "Pain is temporary. Gains are forever.",
+    "Champions are made when no one is watching.",
+    "Don't stop when you're tired. Stop when you're done."
+  ];
+
+  let todos = [
+    { id: 1, text: "5 min warm-up on treadmill",  completed: false, priority: "low",    cat: "cardio" },
+    { id: 2, text: "4x10 Squats — 80kg",           completed: false, priority: "high",   cat: "legs"   },
+    { id: 3, text: "3x12 Leg Press",               completed: false, priority: "medium", cat: "legs"   },
+    { id: 4, text: "3x15 Calf Raises",             completed: false, priority: "medium", cat: "legs"   },
+    { id: 5, text: "3x20 Plank Hold (60s each)",   completed: false, priority: "medium", cat: "core"   },
+    { id: 6, text: "10 min cool-down stretch",     completed: false, priority: "low",    cat: "cardio" }
+  ];
+  let nextId        = 7;
+  let currentFilter = "all";
+  let editingId     = null;
+
+  const taskInput     = document.getElementById("taskInput");
+  const catSelect     = document.getElementById("catSelect");
+  const prioritySelect = document.getElementById("prioritySelect");
+  const addBtn        = document.getElementById("addBtn");
+  const todoList      = document.getElementById("todoList");
+  const clearBtn      = document.getElementById("clearBtn");
+  const statTotal     = document.getElementById("statTotal");
+  const statDone      = document.getElementById("statDone");
+  const statPct       = document.getElementById("statPct");
+  const progressFill  = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  const bottomMsg     = document.getElementById("bottomMsg");
+  const motivateText  = document.getElementById("motivateText");
+
+  function buildWeekRow() {
+    const labels  = ["M", "T", "W", "T", "F", "S", "S"];
+    const todayJS = new Date().getDay();           // 0=Sun … 6=Sat
+    const todayMon = (todayJS + 6) % 7;           // convert to Mon=0 … Sun=6
+    const container = document.getElementById("weekRow");
+
+    labels.forEach(function(label, i) {
+      const dot = document.createElement("div");
+      if      (i < todayMon)  dot.className = "day-dot done";
+      else if (i === todayMon) dot.className = "day-dot today";
+      else                    dot.className = "day-dot rest";
+      dot.textContent = label;
+      container.appendChild(dot);
+    });
+  }
+
+  function setMotivation() {
+    const index = Math.floor(Math.random() * QUOTES.length);
+    motivateText.textContent = "&#128293;  " + QUOTES[index];
+  }
+
+  function addTodo() {
+    const text = taskInput.value.trim();
+    if (text === "") { taskInput.focus(); return; }
+
+    todos.push({
+      id:        nextId++,
+      text:      text,
+      completed: false,
+      priority:  prioritySelect.value,
+      cat:       catSelect.value
+    });
+
+    taskInput.value = "";
+    taskInput.focus();
+    setMotivation();
+    render();
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter(function(t) { return t.id !== id; });
+    render();
+  }
+
+  function toggleComplete(id) {
+    todos = todos.map(function(t) {
+      return t.id === id ? { ...t, completed: !t.completed } : t;
+    });
+    setMotivation();
+    render();
+  }
+
+  function startEdit(id) {
+    editingId = id;
+    render();
+    const inp = document.getElementById("ei-" + id);
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
+  function saveEdit(id) {
+    const inp = document.getElementById("ei-" + id);
+    if (!inp) return;
+    const val = inp.value.trim();
+    if (val !== "") {
+      todos = todos.map(function(t) {
+        return t.id === id ? { ...t, text: val } : t;
+      });
+    }
+    editingId = null;
+    render();
+  }
+
+  function clearCompleted() {
+    todos = todos.filter(function(t) { return !t.completed; });
+    render();
+  }
+
+  function getFiltered() {
+    if (currentFilter === "active")    return todos.filter(function(t) { return !t.completed; });
+    if (currentFilter === "completed") return todos.filter(function(t) { return  t.completed; });
+    if (currentFilter === "high")      return todos.filter(function(t) { return  t.priority === "high"; });
+    return todos;
+  }
+
+  function render() {
+    const filtered     = getFiltered();
+    const total        = todos.length;
+    const done         = todos.filter(function(t) { return t.completed; }).length;
+    const pct          = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    
+    statTotal.textContent      = total;
+    statDone.textContent       = done;
+    statPct.textContent        = pct + "%";
+    progressFill.style.width   = pct + "%";
+    progressLabel.textContent  = done + " / " + total + " done";
+    clearBtn.style.display     = done > 0 ? "block" : "none";
+    bottomMsg.textContent      = filtered.length > 0
+      ? filtered.length + " exercise" + (filtered.length !== 1 ? "s" : "") + " shown"
+      : "";
+
+
+    if (filtered.length === 0) {
+      todoList.innerHTML = '<div class="empty-msg">&#127947; No exercises here. Add one above!</div>';
+      return;
+    }
+
+    todoList.innerHTML = "";
+
+    filtered.forEach(function(todo) {
+      
+      const item = document.createElement("div");
+      item.className = "todo-item" + (todo.completed ? " completed" : "");
+
+    
+      const cb = document.createElement("input");
+      cb.type    = "checkbox";
+      cb.checked = todo.completed;
+      cb.addEventListener("change", function() { toggleComplete(todo.id); });
+
+      
+      const dot = document.createElement("div");
+      dot.className   = "cat-dot";
+      dot.style.background = CAT_COLORS[todo.cat] || "#f97316";
+      dot.title       = todo.cat;
+
+      const catLabel = document.createElement("span");
+      catLabel.className = "cat-label";
+      catLabel.style.color = CAT_COLORS[todo.cat] || "#f97316";
+      catLabel.textContent = todo.cat;
+
+      
+      const badge = document.createElement("span");
+      badge.className   = "badge badge-" + todo.priority;
+      badge.textContent = todo.priority === "high" ? "Hard" : todo.priority === "medium" ? "Med" : "Easy";
+
+      if (editingId === todo.id) {
+      
+        const inp = document.createElement("input");
+        inp.type      = "text";
+        inp.className = "edit-input";
+        inp.id        = "ei-" + todo.id;
+        inp.value     = todo.text;
+        inp.maxLength = 80;
+        inp.addEventListener("keydown", function(e) {
+          if (e.key === "Enter")  saveEdit(todo.id);
+          if (e.key === "Escape") { editingId = null; render(); }
+        });
+        inp.addEventListener("blur", function() { saveEdit(todo.id); });
+
+        const saveB = document.createElement("button");
+        saveB.className = "icon-btn";
+        saveB.innerHTML = "&#10003;";
+        saveB.title     = "Save";
+        saveB.addEventListener("click", function() { saveEdit(todo.id); });
+
+        item.appendChild(cb);
+        item.appendChild(dot);
+        item.appendChild(inp);
+        item.appendChild(catLabel);
+        item.appendChild(badge);
+        item.appendChild(saveB);
+
+      } else {
+       
+        const textSpan = document.createElement("span");
+        textSpan.className   = "todo-text";
+        textSpan.textContent = todo.text;
+
+        const actions = document.createElement("div");
+        actions.className = "todo-actions";
+
+        const editB = document.createElement("button");
+        editB.className = "icon-btn";
+        editB.innerHTML = "&#9998;";
+        editB.title     = "Edit";
+        editB.addEventListener("click", function() { startEdit(todo.id); });
+
+        const delB = document.createElement("button");
+        delB.className = "icon-btn";
+        delB.innerHTML = "&#10005;";
+        delB.title     = "Delete";
+        delB.addEventListener("click", function() { deleteTodo(todo.id); });
+
+        actions.appendChild(editB);
+        actions.appendChild(delB);
+
+        item.appendChild(cb);
+        item.appendChild(dot);
+        item.appendChild(textSpan);
+        item.appendChild(catLabel);
+        item.appendChild(badge);
+        item.appendChild(actions);
+      }
+
+      todoList.appendChild(item);
+    });
+  }
+
+  addBtn.addEventListener("click", addTodo);
+
+  taskInput.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") addTodo();
+  });
+
+  clearBtn.addEventListener("click", clearCompleted);
+
+  document.querySelectorAll(".filter-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      currentFilter = btn.getAttribute("data-filter");
+      document.querySelectorAll(".filter-btn").forEach(function(b) {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      render();
+    });
+  });
+
+  buildWeekRow();
+  setMotivation();
+  render();
+</script>
+
+</body>
+</html>
